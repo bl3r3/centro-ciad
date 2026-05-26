@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfdff;
+  --foreground: #123c34;
+  --brand-forest: #094c3d;
+  --brand-mint: #09ceaa;
+  --brand-blue: #5548ff;
+  --brand-purple: #9a66fe;
+  --brand-yellow: #f8be49;
+  --brand-pink: #ff4266;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand-forest: var(--brand-forest);
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-pink: var(--brand-pink);
+  --font-sans: "Quicksand", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  --font-display: "Quicksand", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Quicksand", "Trebuchet MS", Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 92px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.brand-surface {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(9, 206, 170, 0.14), transparent 28%),
+    radial-gradient(circle at 86% 12%, rgba(85, 72, 255, 0.12), transparent 24%),
+    radial-gradient(circle at 90% 78%, rgba(248, 190, 73, 0.16), transparent 30%),
+    #fbfdff;
+}
+
+.ciad-mesh {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(154, 102, 254, 0.08) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(9, 206, 170, 0.08) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(248, 190, 73, 0.08) 0px, transparent 46%),
+    radial-gradient(at 0% 100%, rgba(255, 66, 102, 0.07) 0px, transparent 46%);
+}
+
+code,
+textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

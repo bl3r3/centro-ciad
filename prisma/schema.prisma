@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("STUDENT")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  submissions  Submission[]
+  progress     Progress[]
+  quizAttempts QuizAttempt[]
+  invitations  Invitation[] @relation("InvitationCreator")
+  groupMemberships GroupMembership[]
+  teachingAssignments TeacherCourseAssignment[]
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  role        String    @default("STUDENT")
+  usedAt      DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  createdById String
+  createdBy   User      @relation("InvitationCreator", fields: [createdById], references: [id])
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  theory      String   @default("{}")
+  quiz        String   @default("[]")
+  order       Int
+  courseId    String?
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+  quizAttempts QuizAttempt[]
+  groupAssignments GroupModuleAssignment[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Course {
+  id          String                  @id @default(cuid())
+  slug        String                  @unique
+  title       String
+  description String
+  audience    String                  @default("Niños y adolescentes")
+  duration    String                  @default("6 meses")
+  order       Int
+  modules     Module[]
+  groupAssignments GroupCourseAssignment[]
+  teacherAssignments TeacherCourseAssignment[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+}
+
+model UserGroup {
+  id          String                  @id @default(cuid())
+  name        String
+  description String                  @default("")
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  memberships GroupMembership[]
+  assignedModules GroupModuleAssignment[]
+  assignedCourses GroupCourseAssignment[]
+}
+
+model GroupMembership {
+  id        String    @id @default(cuid())
+  groupId   String
+  group     UserGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model GroupModuleAssignment {
+  id        String    @id @default(cuid())
+  groupId   String
+  group     UserGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  moduleId  String
+  module    Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([groupId, moduleId])
+}
+
+model GroupCourseAssignment {
+  id        String    @id @default(cuid())
+  groupId   String
+  group     UserGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([groupId, courseId])
+}
+
+model TeacherCourseAssignment {
+  id        String   @id @default(cuid())
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([teacherId, courseId])
+}
+
+model Lesson {
+  id          String     @id @default(cuid())
+  title       String
+  summary     String
+  guide       String     @default("{}")
+  theory      String     @default("{}")
+  quiz        String     @default("[]")
+  order       Int
+  moduleId    String
+  module      Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  exercises   Exercise[]
+  quizAttempts QuizAttempt[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Exercise {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  title            String
+  prompt           String
+  hints            String             @default("[]")
+  starterCode      String
+  referenceCode    String?
+  language         String             @default("PYTHON")
+  difficulty       String             @default("BEGINNER")
+  status           String             @default("DRAFT")
+  order            Int
+  lessonId         String
+  lesson           Lesson             @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  testCases        TestCase[]
+  submissions      Submission[]
+  progress         Progress[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model TestCase {
+  id          String   @id @default(cuid())
+  name        String
+  input       String
+  expected    String
+  isHidden    Boolean  @default(false)
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Submission {
+  id          String           @id @default(cuid())
+  code        String
+  status      String           @default("QUEUED")
+  output      Json?
+  error       String?
+  runtimeMs   Int?
+  memoryKb    Int?
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  exercise    Exercise         @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  completedAt DateTime @default(now())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  scopeType String
+  score     Int
+  total     Int
+  passed    Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  moduleId  String?
+  module    Module?  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

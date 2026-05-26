@@ -23,6 +23,9 @@
 # misc
 .DS_Store
 *.pem
+.local/
+prisma/dev.db
+prisma/dev.db-journal
 
 # debug
 npm-debug.log*
@@ -39,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Sentry Config File
+.env.sentry-build-plugin
